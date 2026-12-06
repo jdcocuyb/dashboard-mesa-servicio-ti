@@ -23,6 +23,10 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# Colores neutros (semitransparentes) para que tarjetas y gráficas se lean igual en tema claro y oscuro
+TEMA = {"superficie": "rgba(127,127,127,0.07)", "borde": "rgba(127,127,127,0.28)", "texto2": "inherit; opacity: .78",
+        "titulo": "#257de0", "aviso": "rgba(242,166,0,0.14)", "aviso_texto": "inherit", "linea": "rgba(0,0,0,0)"}
+
 BASE = Path(__file__).parent
 RUTA_DATOS = BASE / "data" / "tickets_mesa_servicio.csv"
 RUTA_NARRATIVA = BASE / "narrativa.md"
@@ -30,7 +34,7 @@ URL_REPOSITORIO = "https://github.com/jdcocuyb/dashboard-mesa-servicio-ti"
 
 # Paleta categórica validada para daltonismo (orden fijo; el color sigue a la entidad, no al rango)
 AZUL, NARANJA, AGUAMARINA, AMARILLO = "#257de0", "#f47230", "#00b894", "#f2a600"
-GRIS_TEXTO, GRIS_GRILLA, ROJO_REF = "#666666", "#e6e8eb", "#dc3c3d"
+GRIS_TEXTO, GRIS_GRILLA, ROJO_REF = "#8a8f98", "rgba(127,127,127,0.22)", "#dc3c3d"
 COLOR_MEDIO = {"Remoto": AZUL, "Presencial": NARANJA}
 COLOR_CANAL = {"Portal de autoservicio": AZUL, "Teléfono": NARANJA,
                "Correo electrónico": AGUAMARINA, "Formulario": AMARILLO}
@@ -112,7 +116,7 @@ def cargar_narrativa(ruta, _marca):
 # ---------------------------------------------------------------------------
 # Estilos
 # ---------------------------------------------------------------------------
-st.html("""
+st.html(("""
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
   html, body, .stApp, .stMarkdown p, .stMarkdown li, h1, h2, h3, label, input, button p,
@@ -127,22 +131,24 @@ st.html("""
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 14px 0; }
   .chip { background: #e8f1fc; color: #0f4a96; border-radius: 999px; padding: 3px 11px; font-size: .8rem; }
   .chip.neutro { background: #eef0f3; color: #4a4a4a; }
-  [data-testid="stMetric"] { background: #fff; border-radius: 12px; }
-  [data-testid="stMetricLabel"] p { font-size: .82rem; color: #555; }
+  [data-testid="stMetric"] { background: __SUP__; border-radius: 12px; }
+  [data-testid="stMetricLabel"] p { font-size: .82rem; color: __TX2__; }
   [data-testid="stMetricValue"] { font-size: 1.65rem; font-weight: 600; }
-  .tarjeta { background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; padding: 20px 24px; margin-bottom: 14px; }
-  .tarjeta h3 { margin-top: 0; font-size: 1.1rem; color: #0e3d7e; }
+  .tarjeta { background: __SUP__; border: 1px solid __BOR__; border-radius: 14px; padding: 20px 24px; margin-bottom: 14px; }
+  .tarjeta h3 { margin-top: 0; font-size: 1.1rem; color: __TIT__; }
   .pregunta { display: inline-block; background: #257de0; color: #fff; border-radius: 8px;
               font-size: .75rem; font-weight: 600; padding: 2px 9px; margin-bottom: 8px; }
-  .pendiente { background: #fff7e6; border: 1px dashed #f2a600; border-radius: 12px;
-               padding: 14px 18px; color: #7a5200; font-size: .92rem; margin-bottom: 14px; }
-  .lectura { color: #555; font-size: .88rem; margin: -6px 0 18px 0; }
-  .veredicto { border-left: 5px solid #257de0; background: #fff; border-radius: 10px;
+  .pendiente { background: __AVI__; border: 1px dashed #f2a600; border-radius: 12px;
+               padding: 14px 18px; color: __AVT__; font-size: .92rem; margin-bottom: 14px; }
+  .lectura { color: __TX2__; font-size: .88rem; margin: -6px 0 18px 0; }
+  .veredicto { border-left: 5px solid #257de0; background: __SUP__; border-radius: 10px;
                padding: 16px 20px; margin: 10px 0 16px 0; font-size: 1.02rem; line-height: 1.55; }
-  .pie { color: #777; font-size: .8rem; border-top: 1px solid #e3e6ea; padding-top: 12px; margin-top: 28px; }
-  section[data-testid="stSidebar"] { border-right: 1px solid #e3e6ea; }
+  .pie { color: __TX2__; font-size: .8rem; border-top: 1px solid __BOR__; padding-top: 12px; margin-top: 28px; }
+  section[data-testid="stSidebar"] { border-right: 1px solid __BOR__; }
 </style>
-""")
+""").replace("__SUP__", TEMA["superficie"]).replace("__BOR__", TEMA["borde"])
+        .replace("__TX2__", TEMA["texto2"]).replace("__TIT__", TEMA["titulo"])
+        .replace("__AVI__", TEMA["aviso"]).replace("__AVT__", TEMA["aviso_texto"]))
 
 
 # ---------------------------------------------------------------------------
@@ -155,10 +161,10 @@ def estilo(fig, titulo, alto=420, leyenda=True):
     fig.update_layout(
         title={"text": titulo, "x": 0, "xanchor": "left", "y": 0.985, "yanchor": "top", "font": {"size": 16}},
         height=alto, margin={"l": 10, "r": 20, "t": 84 if leyenda else 56, "b": 10},
-        separators=",.", hoverlabel={"bgcolor": "#ffffff", "font_size": 13},
+        separators=",.", hoverlabel={"font_size": 13},
         legend={"orientation": "h", "yanchor": "bottom", "y": 1.01, "xanchor": "left", "x": 0, "title": None},
         showlegend=leyenda, plot_bgcolor="rgba(0,0,0,0)", paper_bgcolor="rgba(0,0,0,0)",
-        font={"family": "Inter, sans-serif", "color": "#333"},
+        font={"family": "Inter, sans-serif"},
     )
     fig.update_xaxes(gridcolor=GRIS_GRILLA, zeroline=False, automargin=True)
     fig.update_yaxes(gridcolor=GRIS_GRILLA, zeroline=False, automargin=True)
@@ -183,7 +189,7 @@ def eje_meses(fig, fechas):
 
 
 def mostrar(fig):
-    st.plotly_chart(fig, width="stretch", config=CONFIG_PLOTLY, theme=None)
+    st.plotly_chart(fig, width="stretch", config=CONFIG_PLOTLY, theme="streamlit")  # El tema de Streamlit ajusta textos y fondos al modo claro u oscuro
 
 
 def sin_datos(n_min=1, d=None):
@@ -207,7 +213,7 @@ def g_categorias(d):
     fig = go.Figure(go.Bar(
         x=top.values, y=top.index, orientation="h", marker={"color": AZUL, "cornerradius": 4},
         text=[f"{num(v)} ({num(p, 1)} %)" for v, p in zip(top.values, pct)], textposition="outside",
-        textfont={"color": "#333", "size": 12}, cliponaxis=False,
+        textfont={"size": 12}, cliponaxis=False,
         hovertemplate="<b>%{y}</b><br>%{x:,.0f} tickets<extra></extra>",
     ))
     fig.update_xaxes(title="Número de tickets", range=[0, top.max() * 1.38], tickformat=",.0f")
@@ -260,7 +266,7 @@ def g_mediana_categoria_medio(d):
         parte = tabla[tabla["medio"] == medio].set_index("categoria").reindex(orden)
         fig.add_trace(go.Bar(
             x=orden, y=parte["median"].clip(lower=MIN_HORAS), name=medio,
-            marker={"color": COLOR_MEDIO[medio], "cornerradius": 4, "line": {"color": "#ffffff", "width": 2}},
+            marker={"color": COLOR_MEDIO[medio], "cornerradius": 4, "line": {"color": TEMA["linea"], "width": 2}},
             customdata=np.stack([[duracion(v) for v in parte["median"]],
                                  [num(v) if pd.notna(v) else "0" for v in parte["size"]]], axis=-1),
             hovertemplate="<b>%{x}</b> · " + medio + "<br>Tiempo típico: %{customdata[0]}"
@@ -282,7 +288,7 @@ def g_tendencia_canal(d):
             continue
         fig.add_trace(go.Scatter(
             x=pd.to_datetime(tabla.index), y=tabla[canal], name=canal, mode="lines+markers",
-            line={"color": color, "width": 2}, marker={"size": 8, "line": {"color": "#fff", "width": 2}},
+            line={"color": color, "width": 2}, marker={"size": 8, "line": {"color": TEMA["linea"], "width": 2}},
             customdata=[mes_texto(m) for m in tabla.index],
             hovertemplate="%{customdata}<br><b>" + canal + "</b>: %{y:,.0f} tickets<extra></extra>",
         ))
@@ -306,7 +312,7 @@ def g_distribucion_medio(d):
         pct = pd.cut(serie, cortes, labels=nombres).value_counts(normalize=True, sort=False) * 100
         fig.add_trace(go.Bar(
             x=nombres, y=pct.values, name=medio,
-            marker={"color": COLOR_MEDIO[medio], "cornerradius": 4, "line": {"color": "#ffffff", "width": 2}},
+            marker={"color": COLOR_MEDIO[medio], "cornerradius": 4, "line": {"color": TEMA["linea"], "width": 2}},
             hovertemplate=f"<b>{medio}</b> · %{{x}}<br>%{{y:.1f}} % de sus tickets<extra></extra>",
         ))
     fig.add_vrect(x0=4.5, x1=7.5, fillcolor=ROJO_REF, opacity=0.06, line_width=0,
@@ -328,7 +334,7 @@ def g_cumplimiento_categoria(d):
     fig = go.Figure(go.Bar(
         x=tabla["mean"] * 100, y=tabla.index, orientation="h", marker={"color": AZUL, "cornerradius": 4},
         text=[f"{num(v * 100, 1)} %" for v in tabla["mean"]], textposition="outside", cliponaxis=False,
-        textfont={"color": "#333"},
+        
         customdata=[num(v) for v in tabla["size"]],
         hovertemplate="<b>%{y}</b><br>%{x:.1f} % resuelto a tiempo<br>%{customdata} tickets<extra></extra>",
     ))
@@ -344,7 +350,7 @@ def g_cumplimiento_mensual(d):
     tabla = d.groupby("mes")["a_tiempo"].mean() * 100
     fig = go.Figure(go.Scatter(
         x=pd.to_datetime(tabla.index), y=tabla.values, mode="lines+markers", name="A tiempo",
-        line={"color": AZUL, "width": 2}, marker={"size": 8, "line": {"color": "#fff", "width": 2}},
+        line={"color": AZUL, "width": 2}, marker={"size": 8, "line": {"color": TEMA["linea"], "width": 2}},
         customdata=[mes_texto(m) for m in tabla.index],
         hovertemplate="%{customdata}<br>%{y:.1f} % resuelto a tiempo<extra></extra>",
     ))
@@ -374,6 +380,12 @@ def g_dispersion(d):
     return estilo(fig, f"Descripciones más largas y tiempos de solución (muestra de {num(len(muestra))} tickets)", alto=460)
 
 
+@st.cache_data(max_entries=20, show_spinner=False)
+def csv_descarga(clave, _tabla):
+    """El CSV se genera una vez por combinación de filtros (clave) y no en cada interacción."""
+    return _tabla.to_csv(index=False).encode("utf-8")
+
+
 def lectura(texto):
     st.markdown(f'<p class="lectura">{texto}</p>', unsafe_allow_html=True)
 
@@ -381,7 +393,12 @@ def lectura(texto):
 # ---------------------------------------------------------------------------
 # Carga
 # ---------------------------------------------------------------------------
-datos = cargar_datos(RUTA_DATOS)
+try:
+    datos = cargar_datos(RUTA_DATOS)
+except (FileNotFoundError, KeyError, ValueError) as error:
+    st.error("No fue posible cargar los datos de los tickets. Verifica que el archivo "
+             f"data/tickets_mesa_servicio.csv exista y conserve sus columnas originales. Detalle: {error}")
+    st.stop()
 narrativa = cargar_narrativa(RUTA_NARRATIVA, RUTA_NARRATIVA.stat().st_mtime if RUTA_NARRATIVA.exists() else 0)
 meses = sorted(datos["mes"].unique())
 
@@ -408,6 +425,8 @@ with st.sidebar:
         periodo = (periodo, periodo)
     hora = st.slider("Hora del día en que se abrió el ticket", 0, 23, (0, 23), key=f"hora_{v}", format="%d h",
                      help="0 h es medianoche; 22 h a 6 h corresponde al turno nocturno.")
+    turno = st.selectbox("Turno", ["Todo el día", "Diurno (6 h a 22 h)", "Nocturno (22 h a 6 h)"],
+                         key=f"turno_{v}", help="El turno nocturno cruza la medianoche, por eso tiene su propio filtro.")
     categorias = st.multiselect("Tipo de solicitud", sorted(datos["categoria"].unique()),
                                 placeholder="Todos los tipos", key=f"categorias_{v}")
     canales = st.multiselect("Canal de entrada", sorted(datos["canal"].unique()),
@@ -421,6 +440,10 @@ with st.sidebar:
                "Enero de 2025 a septiembre de 2026.")
 
 mascara = (datos["mes"].between(*periodo)) & (datos["hora"].between(*hora))
+if turno.startswith("Diurno"):
+    mascara &= datos["hora"].between(6, 21)
+elif turno.startswith("Nocturno"):
+    mascara &= (datos["hora"] >= 22) | (datos["hora"] < 6)
 if categorias:
     mascara &= datos["categoria"].isin(categorias)
 if canales:
@@ -444,6 +467,8 @@ st.html(f"""
 """)
 
 chips = [f"{mes_texto(periodo[0])} – {mes_texto(periodo[1])}", f"{hora[0]} h a {hora[1]} h"]
+if turno != "Todo el día":
+    chips.append(f"Turno {turno.split()[0].lower()}")
 chips += categorias or ["Todos los tipos"]
 chips += canales or ["Todos los canales"]
 chips += [f"Atención: {medio}", f"Prioridad: {prioridad}"]
@@ -463,8 +488,9 @@ k2.metric("Mediana (típico)", duracion(horas.median()), border=True,
           help="La mitad de los tickets se resuelve en menos de este tiempo. Es la mejor referencia del caso común.")
 k3.metric("Media (promedio)", duracion(horas.mean()), border=True,
           help="Promedio aritmético. Es mucho mayor que la mediana porque unos pocos casos tardan semanas o meses.")
-k4.metric("Desviación estándar", duracion(horas.std()), border=True,
-          help="Qué tan dispersos están los tiempos. Un valor alto indica tiempos muy desiguales entre tickets.")
+k4.metric("Variabilidad", duracion(horas.std()), border=True,
+          help="Desviación estándar del tiempo de solución: qué tan distintos son los tiempos entre tickets. "
+               "Un valor alto indica tiempos muy desiguales.")
 k5.metric("Resueltos a tiempo", f"{num(df['a_tiempo'].mean() * 100, 1)} %", border=True,
           help="Tickets resueltos en 72 horas o menos (120 horas para ingreso de colaboradores).")
 
@@ -495,7 +521,8 @@ with t_explora:
     )
     c1, c2 = st.columns([3, 1])
     c1.caption(f"{num(len(tabla))} tickets · {num(df['horas_solucion'].isna().sum())} sin hora de solución registrada.")
-    c2.download_button("Descargar selección (CSV)", tabla.to_csv(index=False).encode("utf-8"),
+    clave_filtros = (periodo, hora, turno, tuple(categorias), tuple(canales), medio, prioridad)
+    c2.download_button("Descargar selección (CSV)", csv_descarga(clave_filtros, tabla),
                        "tickets_filtrados.csv", "text/csv", width="stretch", icon=":material/download:")
 
     st.subheader("Resumen por tipo de solicitud")
@@ -530,8 +557,9 @@ with t_visual:
             mostrar(g_caja_medio(df))
             lectura("La caja agrupa a la mitad central de los tickets y la línea interna marca el tiempo típico; "
                     "la línea roja punteada es el tiempo de referencia de 3 días. "
-                    "La escala vertical crece de forma escalonada (minutos, horas, días, meses) para que quepan "
-                    "casos muy rápidos y muy lentos en la misma gráfica.")
+                    "Cada marca del eje equivale a un salto de unidad (de minutos a horas, de horas a días), "
+                    "por eso la misma distancia vertical representa diferencias cada vez más grandes. Así caben en "
+                    "la misma gráfica casos de minutos y casos de meses.")
 
     if not sin_datos(5, df[df["medio"].isin(["Remoto", "Presencial"])]):
         mostrar(g_mediana_categoria_medio(df))
@@ -539,7 +567,8 @@ with t_visual:
                 "y presencial. Al pasar el cursor se ve cuántos tickets hay detrás de cada barra: "
                 "las barras con pocos tickets deben leerse con cautela.")
 
-    mostrar(g_tendencia_canal(df))
+    fig_canales = g_tendencia_canal(df)
+    mostrar(fig_canales)
     lectura("Cada línea es un canal de entrada. Permite ver si un canal gana o pierde participación con el tiempo.")
 
 # --- Validación estadística ------------------------------------------------------
@@ -569,16 +598,14 @@ with t_prueba:
                 a.metric("Tiempo típico", duracion(serie.median()))
                 b.metric("Tiempo promedio", duracion(serie.mean()))
 
-        veces = presencial.mean() / remoto.mean() if remoto.mean() > 0 else np.nan
         if significativa:
-            mensaje = (f"En promedio, un ticket presencial tarda <b>{duracion(presencial.mean())}</b> y uno remoto "
-                       f"<b>{duracion(remoto.mean())}</b>, unas <b>{num(veces, 1)} veces</b> más. "
-                       "La prueba indica que una diferencia así <b>muy difícilmente aparecería por casualidad</b>: "
-                       "los dos grupos realmente se comportan distinto.")
+            mensaje = (f"Un ticket presencial típico tarda <b>{duracion(presencial.median())}</b>, frente a "
+                       f"<b>{duracion(remoto.median())}</b> en uno remoto. La prueba indica que una diferencia así "
+                       "<b>muy difícilmente aparecería por casualidad</b>: los dos grupos realmente se comportan distinto.")
         else:
-            mensaje = (f"En promedio, un ticket presencial tarda {duracion(presencial.mean())} y uno remoto "
-                       f"{duracion(remoto.mean())}. Con esta selección, la prueba <b>no permite afirmar</b> que la "
-                       "diferencia sea real: podría deberse al azar.")
+            mensaje = (f"Un ticket presencial típico tarda {duracion(presencial.median())}, frente a "
+                       f"{duracion(remoto.median())} en uno remoto. Con esta selección, la prueba <b>no permite "
+                       "afirmar</b> que la diferencia sea real: podría deberse al azar.")
         st.html(f'<div class="veredicto">{mensaje}</div>')
 
         mostrar(g_distribucion_medio(df))
@@ -598,6 +625,7 @@ with t_prueba:
 - Prueba de Levene (igualdad de varianzas): estadístico = {num(levene.statistic, 2)}; p {'< 0,001' if levene.pvalue < 0.001 else '= ' + num(levene.pvalue, 3)}. Las varianzas {'son distintas' if levene.pvalue < 0.05 else 'no difieren'}, por lo que se usa la versión de Welch, que no supone varianzas iguales.
 - Prueba t de Welch: t = {num(welch.statistic, 2)}; p {p_txt if p_txt.startswith('<') else '= ' + p_txt}. Decisión: {'se rechaza' if significativa else 'no se rechaza'} la hipótesis nula.
 - Verificación de robustez sobre log(1 + horas), que reduce el peso de los casos extremos: t = {num(welch_log.statistic, 2)}; p {'< 0,001' if welch_log.pvalue < 0.001 else '= ' + num(welch_log.pvalue, 3)}.
+- La prueba compara promedios: presencial {duracion(presencial.mean())} frente a remoto {duracion(remoto.mean())}. El mensaje principal usa los tiempos típicos (medianas), que representan mejor el caso común porque los promedios están inflados por los casos que tardan meses.
 - Con la base completa (sin filtros), la Tarea 3 obtuvo t = 23,18 y p ≈ 2 × 10⁻¹¹⁶.
 """)
 
@@ -621,10 +649,8 @@ with t_hallazgos:
     with h1:
         mostrar(g_cumplimiento_categoria(df))
     with h2:
-        mostrar(g_tendencia_canal(df).update_layout(
-            title_text="Solicitudes por canal de entrada, mes a mes"))
+        mostrar(g_cumplimiento_mensual(df))
     seccion("que_significa", "3", "¿Qué significa?")
-    mostrar(g_cumplimiento_mensual(df))
     seccion("que_recomiendo", "4", "¿Qué se recomendaría?")
 
     st.divider()
