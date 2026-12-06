@@ -1,6 +1,6 @@
 # ¿Cuánto tarda en resolverse una solicitud de soporte? Dashboard de una mesa de servicio de TI
 
-[![Abrir en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://URL-DE-LA-APP.streamlit.app)
+[![Abrir en Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://dashboard-mesa-servicio-ti.streamlit.app)
 
 Dashboard interactivo que comunica los resultados del análisis exploratorio de datos (EDA) de los tickets de soporte de TI de una empresa colombiana del sector lácteo. Presenta qué tipo de solicitudes llegan a la mesa de servicio, por qué canales, cuánto tarda la solución, qué casos se demoran y si la diferencia entre la atención remota y la presencial es real o producto del azar.
 
@@ -10,7 +10,7 @@ El dashboard no es un análisis nuevo: es la extensión comunicativa del EDA de 
 
 ## Dashboard publicado
 
-**[Abrir el dashboard en Streamlit Community Cloud](https://URL-DE-LA-APP.streamlit.app)**
+**[Abrir el dashboard en Streamlit Community Cloud](https://dashboard-mesa-servicio-ti.streamlit.app)**
 
 ![Dashboard funcionando: indicadores, filtros y visualizaciones](img/dashboard.png)
 
