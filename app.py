@@ -140,6 +140,8 @@ st.html(("""
               font-size: .75rem; font-weight: 600; padding: 2px 9px; margin-bottom: 8px; }
   .pendiente { background: __AVI__; border: 1px dashed #f2a600; border-radius: 12px;
                padding: 14px 18px; color: __AVT__; font-size: .92rem; margin-bottom: 14px; }
+  .nota-hallazgos { border-left: 4px solid #257de0; background: __SUP__; border-radius: 8px;
+                    padding: 10px 16px; margin: 4px 0 14px 0; font-size: .9rem; }
   .lectura { color: __TX2__; font-size: .88rem; margin: -6px 0 18px 0; }
   .veredicto { border-left: 5px solid #257de0; background: __SUP__; border-radius: 10px;
                padding: 16px 20px; margin: 10px 0 16px 0; font-size: 1.02rem; line-height: 1.55; }
@@ -643,6 +645,28 @@ def seccion(clave, numero, pregunta):
 
 
 with t_hallazgos:
+    # Los textos son conclusiones sobre la base completa; las gráficas responden a los filtros
+    activos = []
+    if tuple(periodo) != (meses[0], meses[-1]):
+        activos.append(f"{mes_texto(periodo[0])} – {mes_texto(periodo[1])}")
+    if tuple(hora) != (0, 23):
+        activos.append(f"{hora[0]} h a {hora[1]} h")
+    if turno != "Todo el día":
+        activos.append(f"turno {turno.split()[0].lower()}")
+    activos += list(categorias) + list(canales)
+    if medio != "Todas":
+        activos.append(f"atención {medio.lower()}")
+    if prioridad != "Todas":
+        activos.append(f"prioridad {prioridad.lower()}")
+
+    st.html(f'''<div class="nota-hallazgos">Los textos de esta pestaña describen la <b>base completa</b>
+    ({num(len(datos))} tickets, enero de 2025 a septiembre de 2026). Las gráficas se actualizan con los filtros.</div>''')
+    if activos:
+        st.warning(f"Hay filtros activos ({', '.join(activos)}): las gráficas muestran {num(len(df))} tickets, "
+                   "por lo que sus cifras pueden diferir de las que mencionan los textos. "
+                   "Usa «Restablecer filtros» para ver las gráficas con la base completa.",
+                   icon=":material/filter_alt:")
+
     seccion("que_analice", "1", "¿Qué analicé?")
     seccion("que_encontre", "2", "¿Qué encontré?")
     h1, h2 = st.columns(2, gap="large")
