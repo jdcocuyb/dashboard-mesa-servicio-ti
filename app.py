@@ -103,9 +103,9 @@ def cargar_datos(ruta):
     return df
 
 
-@st.cache_data
-def cargar_narrativa(ruta, _marca):
-    """Lee narrativa.md: cada sección empieza con '## clave'. Los comentarios HTML se descartan."""
+def cargar_narrativa(ruta):
+    """Lee narrativa.md: cada sección empieza con '## clave'. Los comentarios HTML se descartan.
+    Sin caché: el archivo es pequeño y así cualquier cambio en el repositorio se refleja de inmediato."""
     if not ruta.exists():
         return {}
     texto = re.sub(r"<!--.*?-->", "", ruta.read_text(encoding="utf-8"), flags=re.S)
@@ -399,7 +399,7 @@ except (FileNotFoundError, KeyError, ValueError) as error:
     st.error("No fue posible cargar los datos de los tickets. Verifica que el archivo "
              f"data/tickets_mesa_servicio.csv exista y conserve sus columnas originales. Detalle: {error}")
     st.stop()
-narrativa = cargar_narrativa(RUTA_NARRATIVA, RUTA_NARRATIVA.stat().st_mtime if RUTA_NARRATIVA.exists() else 0)
+narrativa = cargar_narrativa(RUTA_NARRATIVA)
 meses = sorted(datos["mes"].unique())
 
 # ---------------------------------------------------------------------------
